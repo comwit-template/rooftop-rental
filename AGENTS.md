@@ -12,6 +12,96 @@ You help non-developer users build a Comwit project through voice/chat.
 
 ---
 
+## Current state: sample rooftop, database not connected
+
+- The tables, migrations and admin are ready. **The database and storage are not
+  connected yet**, and every price, item, phone number and booking on screen is a sample.
+  Photos are AI-made (`docs/images.md`).
+- `src/lib/site-mode.ts` decides. Unless `NEXT_PUBLIC_SITE_MODE=live`,
+  `src/services/app/state/source.ts` reads `src/lib/sample-rooftop`, booking requests stay in
+  the guest's browser, and the admin shows only how to open it.
+- Until then, change content in `src/lib/sample-rooftop/items.ts` and photos in `public/rooftop/`.
+  The shape and limits of all content live in `src/lib/rooftop/schema.ts`.
+- **Tell a new owner where they are.** When a conversation starts without a clear task, or
+  after the first request is done, say once in two short sentences that the site is
+  running on samples with no database or photo storage yet, and give this message to
+  copy and fill in:
+
+  > 이 사이트를 우리 루프탑에 맞게 바꿔 줘.
+  >
+  > 공간 이름:
+  > 주소:
+  > 기준 인원과 최대 인원:
+  > 시간당 요금과 최소 이용 시간:
+  > 인원 추가 요금:
+  > 함께 빌려주는 것:
+  > 비 올 때 기준과 취소 기준:
+  > 원하는 색이나 분위기:
+  >
+  > 빈칸은 나한테 물어봐 줘. 견본으로 들어 있는 이름, 글, 사진, 요금을 이 정보에 맞게 전부 맞춰 줘. 다 되면 데이터베이스와 사진 저장소를 연결해 관리자에서 고칠 수 있게 하고, 실제로 예약을 받게 바꿔서 배포해 줘.
+
+  Do not repeat it in the same conversation, and skip it once `NEXT_PUBLIC_SITE_MODE=live`.
+- That message, filled in or not, means the whole `open-rooftop` skill: check what was given,
+  ask for the blanks once, fit the site to the rooftop, connect both resources, copy it with
+  `pnpm seed:rooftop`, prepare the admin, switch and publish.
+- "DB 연동해줘", "스토리지 연동해줘", or a request to take real bookings or edit prices in the
+  admin mean the same skill from its connect step, with the sample as it is.
+
+### Sunset
+
+- `sunsetAt(day, place)` and `darkAt()` in `src/lib/rooftop/sun.ts` compute the time from the day
+  and `rooftop.location` latitude and longitude, always in Korean time. Never hardcode a sunset,
+  fetch it, or build it from a local `Date`. `tests/sunset.test.ts` compares it with known values
+  and runs it in other time zones.
+- `eveningSpan()` in `src/lib/rooftop/sky.ts` is the only place that decides the recommended hours
+  around the sunset. Its start is rounded to 10 minutes and is the one start allowed off the
+  `booking.step` grid. The screen, the sample and the server pass it as `also` to `startsOn` and
+  `startProblem`; keep all three.
+- When the address changes, change latitude and longitude with it.
+- A sky is a pair of photos, 16:9 and 9:16, from the same tripod spot. `skyOn()` rotates the skies
+  of that month day by day. `image.tone` is the colour behind the big time and decides white or
+  navy text; the admin measures it on upload. `.sky-box` in `globals.css` holds the height of the
+  horizon in the photo, so a differently framed photo needs that ratio changed too.
+
+### Booking rules to keep
+
+- Days are Korean calendar strings (`'2026-12-24'`) and times are minutes from midnight
+  (`630` is 10:30, `1440` is 24:00). Use `src/lib/booking/day.ts` and `time.ts`; never build one
+  from a local `Date`, and never use a native date or time input.
+- **No booking crosses midnight.** Opening hours end at 24:00 at the latest, and
+  `startProblem()` refuses anything past it. Do not store 02:00 as a closing time or 1560 minutes.
+  If the owner rents past midnight, say it needs a separate change (joining two `DaySheet`s).
+- `src/lib/booking/time-rules.ts` decides open hours, closed days, length, notice, and the
+  preparation (`before`) and cleaning (`after`) time around a booking, for the screen, the sample
+  and the server alike. Two bookings in a row are `before + after` minutes apart.
+- **`quote()` in `src/lib/rooftop/price.ts` is the only place that adds up a price**, and
+  `orderProblem()` the only place that checks length, people and items. An extra person is charged
+  once per booking, not per hour. The server runs both again and refuses a request whose total
+  differs from what the guest saw. `lines` and `total` are stored with the booking.
+- `rentDays()` in `src/lib/rooftop/rent.ts` is the only place that decides what a day says. The
+  first screen, the week, `/sunset` and the booking calendar all use it. Do not compute a day state
+  in a screen.
+- A booking or a block is saved in one batch with its rows in `resource_slots` (one row per
+  10 minutes), whose primary key (resource, slot) stops double booking. Never check first and
+  insert later, and never write one without the other. Cancelling removes the slots.
+- `bookings.starts_at` and `ends_at` are the time the guest uses. `before_minutes` and
+  `after_minutes` keep the gap of that day, so a cancelled booking comes back to the same slots
+  even after the owner changes the gap.
+- The item count is per booking.
+- The tables are not rooftop-only: a resource is a roof, a room, a person or a seat, and `unit`
+  is `night` or `time`. Rooftop-only content belongs in `resources.content` or `site_settings`.
+- Public calendar responses never contain a name or a block reason. Guests read a booking only
+  with its code and phone number. Only `requireAdmin()` APIs read the rest.
+
+### Facts the owner must fill in
+
+- Rain, fire, railing, capacity, wind, exits, size: the sample says "적는 자리". **Never invent a
+  railing height, a capacity, a rain rule or a safety claim.** Ask, or leave the place to fill in and
+  list it. Never invent the number of past gatherings, reviews or clients.
+- The site does not sell alcohol. Do not add drinks to `gear`, photos or copy.
+
+---
+
 ## Development Flow
 
 1. **Screens first** with mock data; connect a DB only when the product needs real persistence.
@@ -24,14 +114,14 @@ You help non-developer users build a Comwit project through voice/chat.
    the API boundary, keeping the real state/query/action flow.
 
 <!-- comwit:resource database data -->
-- No database is connected. All data lives in `src/server/repository/_data/`
-  mock files; never hardcode data in pages.
-- When a feature needs persistence, connect it through MCP `setup_database`
-  and run its `nextSteps`, keeping implementation within the requested scope.
-  The full mock-to-database workflow is available through `/refactoring`
-  (Codex: `$refactoring`); run it only when the user explicitly invokes it.
-<!-- /comwit:resource -->
-
+- Data goes through `src/server/repository/` backed by the Drizzle client in
+  `src/server/db/`; never hardcode data in pages. Connect the database only through the
+  `open-rooftop` skill.
+- Every new query needs a matching index in `src/server/db/schema.ts`. Run
+  `pnpm drizzle-kit generate` after a schema change, summarize the SQL, and migrate only
+  after explicit approval (a request to connect through `open-rooftop` is one).
+- Something new on a public screen needs a field in `src/lib/rooftop/schema.ts`, the sample,
+  and an input in the admin, or it disappears when the site goes live.
 ---
 
 ## Tech Stack & Rules
@@ -64,6 +154,8 @@ You help non-developer users build a Comwit project through voice/chat.
 ### Checks
 
 - After every code change run `pnpm run validate` and fix all errors.
+- `pnpm test` checks booking rules, simultaneous requests, the sample, the copy to a temporary
+  local database and admin access.
 - Storybook checks are separate: `pnpm validate:storybook` / `pnpm build-storybook`.
   Missing or incomplete API mocks must never fail service `validate` or `build`.
 - Mutation testing runs only when the user explicitly asks for it — never as

@@ -2,18 +2,57 @@
 @import "tw-animate-css";
 @import "./comwit-tokens.css";
 
-/* Project theme: override comwit-tokens.css L0 values here, without editing components.
+/* 사이트 테마. 노을에서 가져온 살구와 흐린 분홍, 해가 진 뒤의 남색뿐이다.
+   아래 값을 바꾸면 사이트와 관리자 전체가 바뀐다. 전역 요소 규칙은 @layer base 안에 둔다. */
+:root {
+  --canvas: #f8f1ee; /* 흐린 분홍이 도는 종이 */
+  --canvas-raised: #fffaf8;
+  --canvas-overlay: #fffaf8;
+  --surface-subtle: #f1e6e2;
+  --fill: #ecdcd6;
+  --fill-strong: #e3cdc5;
 
-   :root {
-     --brand: #0b68ba;         Buttons, links, focus, and selection
-     --brand-strong: #08528f;  Hover
-     --radius-scale: 0.6;     Scale all radii
-   }
+  --ink: #1e2443; /* 해가 진 뒤의 남색 */
+  --ink-soft: #454a68;
+  --ink-muted: #696a82;
+  --ink-subtle: #908ea1;
 
-   Put global element rules (button, h1, etc.) in @layer base. Unlayered rules
-   override Tailwind utilities and silently alter press states, focus rings, and fonts. */
+  --line: #e2d3cd;
+  --line-strong: #b9a9ab;
+
+  --brand: #1e2443;
+  --brand-strong: #343c66;
+  --brand-ink: #1e2443;
+  --brand-surface: #f3ddd2;
+
+  --apricot: #ef9a72; /* 해. 점과 띠에만 쓴다 */
+  --apricot-ink: #a8482a; /* 밝은 바탕에 쓰는 살구 글자 */
+  --rose: #c98592;
+  --night: #161b36; /* 맨 아래의 밤 */
+
+  --display-font: "Noto Serif KR Variable", var(--font-sans);
+  --text-scale: 1.04;
+  --radius: 4px;
+  --card-radius: 4px;
+  --pill-radius: 9999px;
+}
+
+@theme inline {
+  /* 시각과 이름에 쓰는 가는 세리프. 한글은 본명조로 넘어간다. */
+  --font-numeral: "Fraunces Variable", "Noto Serif KR Variable", serif;
+  --font-serif: "Noto Serif KR Variable", serif;
+  --color-apricot: var(--apricot);
+  --color-apricot-ink: var(--apricot-ink);
+  --color-rose: var(--rose);
+  --color-night: var(--night);
+}
 
 @layer base {
+  /* 한글이 낱말 가운데에서 끊기지 않게 한다. */
+  body {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
   /* Always reserve the page scrollbar's space so layouts keep the same width whether or
      not the page scrolls. Dialog scroll locks (react-remove-scroll) add a margin equal to
      the scrollbar width; the gutter already holds that space, so cancel the margin.
@@ -23,5 +62,80 @@
   }
   html body[data-scroll-locked] {
     margin-right: 0 !important;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  /* 시각 숫자. 클수록 획의 굵기 차이가 커지는 글꼴이라 크기는 글꼴이 알아서 맞춘다. */
+  .numeral {
+    font-family: var(--font-numeral);
+    font-optical-sizing: auto;
+    font-variant-numeric: lining-nums;
+    font-weight: 200;
+    letter-spacing: -0.035em;
+  }
+  /* 첫 화면의 하늘. 사진을 아래에 맞춰 채우므로 사진 속 지평선은 늘 사진 높이의 같은 비율에 있다.
+     하늘 사진을 다른 구도로 바꾸면 지평선 위까지의 비율(세로 .315, 가로 .4)을 함께 고친다. */
+  .sky-box {
+    container-type: size;
+  }
+  .sky-area,
+  .sky-name {
+    --horizon: calc(max(100cqh, 177.78cqw) * 0.315);
+  }
+  .sky-area {
+    bottom: var(--horizon);
+  }
+  .sky-name {
+    bottom: calc(var(--horizon) - 0.35rem);
+  }
+  .sky-time {
+    font-size: clamp(4.5rem, (100cqh - var(--horizon) - 9rem) * 0.9, 38cqw);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+  }
+  @media (min-width: 768px) {
+    .sky-area,
+    .sky-name {
+      --horizon: calc(max(100cqh, 56.25cqw) * 0.4);
+    }
+    .sky-time {
+      font-size: clamp(5rem, (100cqh - var(--horizon) - 9.5rem) * 0.78, 22cqw);
+    }
+  }
+  /* 하늘이 낮으면 어두워지는 시각을 감춰 이름과 겹치지 않게 한다. */
+  @container (height < 33rem) {
+    .sky-dark {
+      display: none;
+    }
+  }
+  /* 이미 찬 시간. 가는 빗금 */
+  .hatch {
+    background: repeating-linear-gradient(135deg, var(--ink-soft) 0 1px, transparent 1px 5px);
+  }
+  .rise {
+    animation: rise 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rise {
+      animation-duration: 1ms;
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
   }
 }
