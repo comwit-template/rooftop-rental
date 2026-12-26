@@ -11,16 +11,19 @@ export function ConfirmStep({ rooftop, draft, person, questions }: { rooftop: Ro
   const { space, day, start, minutes, people, price } = draft
   const rows = [
     ['공간', space.name],
-    ['시각', `${dayLabel(day!)} ${clock(start!)} – ${clock(start! + minutes)}, ${lengthLabel(minutes)}`],
-    ['해 지는 시각', clock(sunsetAt(day!, rooftop.location))],
+    ['대관 시간', `${dayLabel(day!)} ${clock(start!)} – ${clock(start! + minutes)}, ${lengthLabel(minutes)}`],
+    ['일몰 시각', clock(sunsetAt(day!, rooftop.location))],
     ['인원', `${people}명`],
     ['예약자', [person.name, person.phone].filter(Boolean).join(' · ')],
     ...questions.flatMap(({ id, label }) => (person.answers[id] ? [[label, person.answers[id]]] : [])),
-    ...(person.memo.trim() ? [['미리 하고 싶은 말', person.memo]] : []),
+    ...(person.memo.trim() ? [['요청 사항', person.memo]] : []),
   ]
   return (
     <>
-      <h1 className={pageTitle}>이대로 신청할까요?</h1>
+      <h1 className={pageTitle}>예약 신청 내용</h1>
+      <p className="mt-3 text-body text-pretty text-soft-foreground">
+        {sampleSite ? '신청 내용은 외부로 전송하지 않고 이 브라우저에만 저장합니다. 실제 예약 접수·확정이나 결제는 없습니다.' : '신청 단계에서는 결제하지 않습니다. 담당자가 일정을 확인한 뒤 전화나 문자로 예약 확정 여부와 입금 방법을 안내합니다.'}
+      </p>
       <dl className="mt-7 border-t border-foreground">
         {rows.map(([name, value]) => (
           <div key={name} className="grid gap-0.5 border-b border-border py-3.5 sm:grid-cols-[11rem_1fr] sm:gap-6">
@@ -30,19 +33,16 @@ export function ConfirmStep({ rooftop, draft, person, questions }: { rooftop: Ro
         ))}
       </dl>
       <QuoteLines {...price} className="mt-10 lg:hidden" />
-      <h2 className="mt-10 text-title-md font-medium">신청한 다음에는</h2>
-      <p className="mt-2 text-body text-pretty text-soft-foreground">저희가 확인하고 전화나 문자로 확정과 입금 방법을 알려 드려요. 지금은 돈을 내지 않아요.</p>
-      <h2 className="mt-10 mb-3 text-title-md font-medium">쓰시기 전에</h2>
+      <h2 className="mt-10 mb-3 text-title-md font-medium">이용 수칙</h2>
       <RuleRows rules={rooftop.rules} />
       {rooftop.refunds.length ? (
         <>
-          <h2 className="mt-10 text-title-md font-medium">취소하면</h2>
+          <h2 className="mt-10 text-title-md font-medium">취소 시 환불 기준</h2>
           <ul className="mt-2 text-body text-soft-foreground">
             {rooftop.refunds.map(({ when, back }) => <li key={when} className="flex flex-wrap gap-x-3"><span>{when}</span><span className="text-foreground">{back}</span></li>)}
           </ul>
         </>
       ) : null}
-      {sampleSite ? <p className="mt-8 bg-primary-surface px-4 py-3 text-label text-primary-surface-foreground">지금은 견본이라 신청해도 접수되지 않고 이 브라우저에만 남아요.</p> : null}
     </>
   )
 }

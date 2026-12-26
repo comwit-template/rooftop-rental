@@ -39,11 +39,11 @@ describe('견본', () => {
   })
   it.runIf(sample)('난간, 정원, 비가 올 때의 기준은 지어내지 않고 채울 자리로 둔다', () => {
     const blanks = [rooftop.rules.rain, rooftop.rules.fire, ...rooftop.safety.map(({ text }) => text), ...spaces.flatMap(({ specs }) => specs.map(({ value }) => value))]
-    for (const text of blanks) expect(text).toContain('적는 자리')
+    for (const text of blanks) expect(text).toMatch(/사전 문의|예약 전에 문의|현장에서 대피 경로와 소화기 위치를 확인/)
   })
   it.runIf(sample)('술을 팔지 않는다', () => {
     expect(JSON.stringify([rooftop.gear, rooftop.scenes, spaces]).match(/술|와인|맥주|칵테일|샴페인|주류/g)).toBeNull()
-    expect(rooftop.guides.map(({ text }) => text).join()).toContain('술을 팔지 않아요')
+    expect(rooftop.guides.map(({ text }) => text).join()).toContain('술을 판매하지 않습니다')
   })
   it('다녀간 곳, 건수, 후기를 지어내지 않는다', () => {
     expect(JSON.stringify([rooftop, spaces]).match(/후기|별점|할인|이벤트|무료|최고|최초|유일|1위|보장|\d+건|누적|브랜드가/g)).toBeNull()
@@ -164,7 +164,7 @@ describe('견본 예약', () => {
     const input = { spaceId: space.slug, day, start, minutes: space.minMinutes, people: 1, gear: {}, total: 1, name: '김결', phone: '01000000000', memo: '', answers, agreed: true as const }
     await expect(sampleBooking.create({ ...input, minutes: 10 })).rejects.toThrow('부터 빌릴 수')
     await expect(sampleBooking.create({ ...input, people: space.maxPeople + 1 })).rejects.toThrow('명까지')
-    await expect(sampleBooking.create(input)).rejects.toThrow('요금이 바뀌었어요')
+    await expect(sampleBooking.create(input)).rejects.toThrow('요금이 바뀌었습니다')
     await expect(sampleBooking.create({ ...input, day: addDays(day, 200) })).rejects.toThrow('아직 예약을')
     await expect(sampleBooking.create({ ...input, agreed: false as true })).rejects.toThrow('개인정보')
   })

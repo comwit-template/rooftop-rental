@@ -12,7 +12,7 @@ export function DayBar({ from, to, sunset, picked, busy = [], className }: { fro
   const marks = [from, ...(picked ?? []), to].filter((minute, index, all) => all.indexOf(minute) === index)
   return (
     <div aria-hidden="true" className={cn('relative pt-7 pb-6', className)}>
-      <span className="absolute top-0 -translate-x-1/2 text-caption whitespace-nowrap text-apricot-ink" style={{ left: `${at(sunset)}%` }}>{clock(sunset)} 해 짐</span>
+      <span className="absolute top-0 -translate-x-1/2 text-caption whitespace-nowrap text-apricot-ink" style={{ left: `${at(sunset)}%` }}>{clock(sunset)} 일몰</span>
       <div className="relative h-9 overflow-hidden rounded-pill" style={sky}>
         {picked ? (
           <>

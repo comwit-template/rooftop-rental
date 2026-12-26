@@ -34,7 +34,7 @@ export function Footer({ rooftop }: { rooftop: Rooftop }) {
               ))}
             </ul>
           </nav>
-          {sampleSite ? <p className="text-caption text-white/65 md:col-span-2">견본 사이트예요. 옥상과 예약 현황은 가상이고 사진은 AI로 만들었어요.</p> : null}
+          {sampleSite ? <p className="text-caption text-white/65 md:col-span-2">예약 신청 내역은 이 브라우저에만 남습니다. 실제 접수나 결제는 없습니다.</p> : null}
         </div>
       </div>
     </footer>

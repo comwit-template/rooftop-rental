@@ -40,15 +40,15 @@ export function quote(space: Space, gear: Gear[], { day, minutes, people, gear: 
 
 /** 고를 수 없는 시간, 인원, 물건이면 까닭을 준다. 서버와 견본이 저장하기 전에 본다. */
 export function orderProblem(space: Space, gear: Gear[], unit: number, { minutes, people, gear: picked }: Omit<RentOrder, 'day'>): string | null {
-  if (minutes < space.minMinutes) return `${space.name}은 ${lengthLabel(space.minMinutes)}부터 빌릴 수 있어요.`
-  if (minutes > space.maxMinutes) return `${space.name}은 ${lengthLabel(space.maxMinutes)}까지 빌릴 수 있어요.`
+  if (minutes < space.minMinutes) return `${space.name}은 ${lengthLabel(space.minMinutes)}부터 빌릴 수 있습니다.`
+  if (minutes > space.maxMinutes) return `${space.name}은 ${lengthLabel(space.maxMinutes)}까지 빌릴 수 있습니다.`
   if ((minutes - space.minMinutes) % unit) return '이용 시간을 다시 골라 주세요.'
-  if (people > space.maxPeople) return `${space.name}은 ${space.maxPeople}명까지 들어올 수 있어요.`
+  if (people > space.maxPeople) return `${space.name}은 ${space.maxPeople}명까지 예약할 수 있습니다.`
   for (const [id, count] of Object.entries(picked)) {
     if (!count) continue
     const item = gear.find((one) => one.id === id)
-    if (!item) return '지금은 빌려주지 않는 물건이 있어요. 물건을 다시 골라 주세요.'
-    if (count > item.count) return `${item.name}은 ${item.count}개까지 빌릴 수 있어요.`
+    if (!item) return '현재 빌려주지 않는 물건이 있습니다. 대여 물품을 다시 선택해 주세요.'
+    if (count > item.count) return `${item.name}은 ${item.count}개까지 빌릴 수 있습니다.`
   }
   return null
 }

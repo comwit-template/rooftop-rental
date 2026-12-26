@@ -31,7 +31,7 @@ export default function SpacePage() {
       ) : null}
       {info.safety.length ? (
         <section className={cn(container, 'grid gap-6 pt-24 md:grid-cols-12 md:pt-40')}>
-          <h2 className={cn(sectionTitle, 'md:col-span-5')}>안전하게 쓰려면</h2>
+          <h2 className={cn(sectionTitle, 'md:col-span-5')}>이용 전 안전 확인</h2>
           <Rows rows={info.safety} className="md:col-span-7" />
         </section>
       ) : null}
@@ -43,12 +43,12 @@ function SpaceSection({ rooftop, space, first }: { rooftop: Rooftop; space: Spac
   const range = openRange(rooftop)
   const Title = first ? 'h1' : 'h2'
   const rows = [
-    ['한 시간', `평일 ${won(space.price)}, 주말 ${won(space.weekendPrice)}`],
+    ['시간당 대관료', `평일 ${won(space.price)}, 주말 ${won(space.weekendPrice)}`],
     ['최소 이용 시간', lengthLabel(space.minMinutes)],
-    ['예약 받는 인원', `${space.basePeople}명까지 기본, 최대 ${space.maxPeople}명`],
-    ['여는 때', `${workDays(rooftop, space.week)}, ${clock(range.from)} – ${clock(range.to)}`],
+    ['대관 인원', `${space.basePeople}명까지 기본, 최대 ${space.maxPeople}명`],
+    ['운영 시간', `${workDays(rooftop, space.week)}, ${clock(range.from)} – ${clock(range.to)}`],
     ...space.specs.map(({ name, value }) => [name, value]),
-    ...(space.included.length ? [['들어 있는 것', space.included.join(', ')]] : []),
+    ...(space.included.length ? [['기본 제공', space.included.join(', ')]] : []),
   ]
   return (
     <section id={space.slug} aria-label={space.name} className={cn('scroll-mt-20', first ? '' : 'pt-24 md:pt-40')}>
@@ -57,7 +57,7 @@ function SpaceSection({ rooftop, space, first }: { rooftop: Rooftop; space: Spac
         <div className="md:col-span-6">
           <Title className={pageTitle}>{space.line}</Title>
           <p className="mt-5 max-w-lg text-body text-pretty text-soft-foreground">{space.text}</p>
-          <Button asChild className="mt-7 h-13 px-8 text-body font-medium"><Link href={`/reserve?space=${space.slug}`}>{space.name} 예약</Link></Button>
+          <Button asChild className="mt-7 h-13 px-8 text-body font-medium"><Link href={`/reserve?space=${space.slug}`}>{space.name} 대관 시간 선택</Link></Button>
         </div>
         <dl className="self-start border-t border-foreground md:col-span-6">
           {rows.map(([name, value]) => (

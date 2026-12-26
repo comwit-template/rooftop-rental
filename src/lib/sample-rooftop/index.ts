@@ -52,7 +52,7 @@ export const sampleBooking: BookingAPI = {
     if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? '입력한 내용을 확인해 주세요.')
     const { spaceId, day, start, minutes, people, gear, total, answers, agreed: _agreed, ...person } = parsed.data
     const space = spaces.find(({ id }) => id === spaceId)
-    if (!space) throw new Error('지금은 빌려주지 않는 공간이에요. 다시 골라 주세요.')
+    if (!space) throw new Error('현재 대관할 수 없는 공간입니다. 다른 공간을 선택해 주세요.')
     const wrong = orderProblem(space, rooftop.gear, rooftop.booking.unit, { minutes, people, gear })
     if (wrong) throw new Error(wrong)
     const calendar = sampleCalendar()
@@ -60,7 +60,7 @@ export const sampleBooking: BookingAPI = {
     const problem = startProblem(sheet, start, minutes, rooftop.booking, calendar.now, sheet && eveningStarts(rooftop, space, sheet))
     if (problem) throw new Error(problem)
     const price = quote(space, rooftop.gear, { day, minutes, people, gear })
-    if (price.total !== total) throw new Error('그 사이 요금이 바뀌었어요. 화면을 새로 열어 총액을 다시 확인해 주세요.')
+    if (price.total !== total) throw new Error('요금이 바뀌었습니다. 새로고침 후 총액을 확인해 주세요.')
     const read = readAnswers(questions, answers)
     if ('error' in read) throw new Error(read.error)
     const code = bookingCode()
@@ -74,7 +74,7 @@ export const sampleBooking: BookingAPI = {
   find: async (code, phone) => keptBookings().find((booking) => same(booking, code, phone)) ?? null,
   async cancel(code, phone) {
     const found = keptBookings().find((booking) => same(booking, code, phone))
-    if (!found) throw new Error('예약을 찾지 못했어요.')
+    if (!found) throw new Error('체험 내역을 찾지 못했습니다.')
     const cancelled: Booking = { ...found, status: 'cancelled' }
     keepBookings(keptBookings().map((booking) => (booking.id === found.id ? cancelled : booking)))
     return cancelled

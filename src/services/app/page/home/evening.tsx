@@ -20,8 +20,8 @@ export function Evening({ rooftop, space, day }: { rooftop: Rooftop; space: Spac
   return (
     <section className={cn(container, 'pt-24 md:pt-44')}>
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
-        <h2 className={sectionTitle}>세 시간이 이렇게 지나가요</h2>
-        <p className="text-label text-muted-foreground">{day ? `${dayLabel(day)}의 시각이에요.` : null}</p>
+        <h2 className={sectionTitle}>일몰 전후 대관 일정</h2>
+        <p className="text-label text-muted-foreground">{day ? `${dayLabel(day)} 기준 · 예약 가능 여부는 달력에서 확인` : null}</p>
       </div>
       <ol className="mt-8 grid gap-12 md:mt-14 md:grid-cols-3 md:gap-8 lg:gap-12">
         {steps.map(({ title, text, image, at }, index) => (

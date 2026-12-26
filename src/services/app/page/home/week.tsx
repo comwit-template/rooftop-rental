@@ -15,7 +15,7 @@ export function Week({ rooftop, days }: { rooftop: Rooftop; days: RentDay[] | nu
   return (
     <section className="pt-20 md:pt-36">
       <div className={cn(container, 'flex flex-wrap items-end justify-between gap-x-8 gap-y-2')}>
-        <h2 className={sectionTitle}>이번 주의 해 지는 시각</h2>
+        <h2 className={sectionTitle}>오늘부터 7일간의 일몰과 대관 일정</h2>
         <p className="text-label text-muted-foreground">{rooftop.skyNote}</p>
       </div>
       <ul className="no-scrollbar mt-7 flex snap-x overflow-x-auto md:mt-12 md:grid md:grid-cols-7">
@@ -32,14 +32,14 @@ export function Week({ rooftop, days }: { rooftop: Rooftop; days: RentDay[] | nu
                 <span className="text-label">{index ? `${Number(day.slice(8))}일 ${WEEKDAYS[weekday(day)]}` : '오늘'}</span>
                 <span>
                   <span className={cn('numeral block text-[2.5rem] leading-none lg:text-[3.25rem]', !open && 'opacity-70')}>{clock(sunset)}</span>
-                  <span className="mt-2.5 block text-label">{!open ? DAY_NOTE[state] : evening ? '해 질 녘 비어 있음' : '다른 시각 가능'}</span>
+                  <span className="mt-2.5 block text-label">{!open ? DAY_NOTE[state] : evening ? '일몰 대관 가능' : '다른 시간 가능'}</span>
                 </span>
               </span>
             </>
           )
           return (
             <li key={day} className="shrink-0 snap-start">
-              {open ? <Link href={`/reserve?day=${day}`} aria-label={`${dayLabel(day)}, 해 지는 시각 ${clock(sunset)}, 예약하기`} className={cn(cell, 'group', focusRing, 'focus-visible:ring-inset')}>{body}</Link> : <span className={cell}>{body}</span>}
+              {open ? <Link href={`/reserve?day=${day}`} aria-label={`${dayLabel(day)}, 일몰 ${clock(sunset)}, 예약하기`} className={cn(cell, 'group', focusRing, 'focus-visible:ring-inset')}>{body}</Link> : <span className={cell}>{body}</span>}
             </li>
           )
         })}

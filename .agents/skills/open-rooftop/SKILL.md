@@ -32,7 +32,7 @@ Run only the missing steps. Never print environment values.
 
 1. **Check what was given.** Read the message, any attached files and
    `src/lib/sample-rooftop/items.ts`. Note what is filled in, what is blank and what still
-   says 선다운, SUNDOWN, 견본 or 적는 자리. If the site is already live, change it in the admin
+   says 선다운, SUNDOWN, 견본, 사전 문의, 예약 전에 문의 or 현장에서 확인. If the site is already live, change it in the admin
    instead of the sample files and skip to what is missing.
 2. **Ask for the blanks once.** One message with everything you still need: the blank
    lines, a short Latin name for the wordmark, weekday and weekend hourly price, shortest and
@@ -137,7 +137,7 @@ reviews; leave out what is unknown and list it at the end.
 - Names and phone numbers are kept until the owner deletes them. The consent text promises
   one year, so delete old bookings with 개인정보까지 완전히 지우기.
 - Bookings cannot cross midnight. Say so if the owner rents until late.
-- The rain rule, fire rule, capacity and railing notes still marked 적는 자리 must be filled in before
+- The rain, fire, capacity, size, railing, wind, exit, extinguisher and VAT details marked for inquiry or on-site checks must be filled in before
   taking bookings. List them by name.
 
 ## Do not

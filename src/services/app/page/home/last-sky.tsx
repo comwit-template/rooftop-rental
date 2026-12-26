@@ -15,7 +15,7 @@ export function LastSky({ rooftop }: { rooftop: Rooftop }) {
       <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-b from-transparent to-night" />
       <div className="absolute inset-x-0 top-[16%] flex flex-col items-center px-6 text-center md:top-[18%]">
         <h2 className={pageTitle}>{rooftop.hero.text}</h2>
-        <Link href="/reserve" className={cn('mt-7 flex h-13 items-center rounded-pill bg-white px-8 text-body font-medium text-night transition-colors hover:bg-white/85', focusRing)}>날짜 고르기</Link>
+        <Link href="/reserve" className={cn('mt-7 flex h-13 items-center rounded-pill bg-white px-8 text-body font-medium text-night transition-colors hover:bg-white/85', focusRing)}>예약 달력 보기</Link>
       </div>
     </section>
   )

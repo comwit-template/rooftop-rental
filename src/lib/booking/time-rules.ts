@@ -112,14 +112,14 @@ export function longestFrom(sheet: DaySheet, start: Minute, rule: TimeRule): num
 
 /** 이 시각에 시작할 수 없으면 까닭을, 있으면 null 을 준다. 서버가 저장하기 전에 본다. */
 export function startProblem(sheet: DaySheet | undefined, start: Minute, minutes: number, rule: TimeRule, now: Now, also: Minute[] = []): string | null {
-  if (!sheet) return '아직 예약을 받지 않는 날이에요.'
-  if (sheet.day < now.day || (sheet.day === now.day && start < now.minute + rule.lead)) return '이미 지났거나 너무 가까운 시각이에요. 조금 뒤의 시각을 골라 주세요.'
-  if (!sheet.windows.length) return '쉬는 날이에요. 다른 날을 골라 주세요.'
-  if (start + minutes > MIDNIGHT) return '자정을 넘기는 예약은 받지 않아요. 더 이른 시각을 골라 주세요.'
+  if (!sheet) return '아직 예약을 받지 않는 날짜입니다.'
+  if (sheet.day < now.day || (sheet.day === now.day && start < now.minute + rule.lead)) return '이미 지났거나 현재와 너무 가까운 시간입니다. 더 늦은 시간을 선택해 주세요.'
+  if (!sheet.windows.length) return '쉬는 날입니다. 다른 날짜를 선택해 주세요.'
+  if (start + minutes > MIDNIGHT) return '자정을 넘기는 예약은 받지 않습니다. 더 이른 시각을 골라 주세요.'
   const window = sheet.windows.find(([from, to]) => from <= start && start < to)
-  if (!window || start + minutes > window[1]) return '여는 시간에 맞지 않는 시각이에요. 다시 골라 주세요.'
+  if (!window || start + minutes > window[1]) return '여는 시간에 맞지 않는 예약입니다. 운영 시간 안에서 선택해 주세요.'
   if ((start - window[0]) % rule.step && !also.includes(start)) return '시각을 다시 골라 주세요.'
-  return startsOn(sheet, minutes, rule, now, also).includes(start) ? null : '방금 찬 시각이에요. 다른 시각을 골라 주세요.'
+  return startsOn(sheet, minutes, rule, now, also).includes(start) ? null : '방금 찬 시간대입니다. 다른 시간을 선택해 주세요.'
 }
 
 /**

@@ -15,8 +15,8 @@ export default function GuidePage() {
       <div className="mt-10 grid gap-16 md:mt-20 md:gap-28">
         <Part title="예약하기 전에"><RuleRows rules={rules} /></Part>
         {safety.length ? <Part title="안전"><Rows rows={safety} /></Part> : null}
-        {guides.length ? <Part title="쓰시는 날"><Rows rows={guides} /></Part> : null}
-        {refunds.length ? <Part title="취소하면"><Rows rows={refunds.map(({ when, back }) => ({ title: when, text: back }))} /></Part> : null}
+        {guides.length ? <Part title="이용 당일"><Rows rows={guides} /></Part> : null}
+        {refunds.length ? <Part title="취소 시 환불 기준"><Rows rows={refunds.map(({ when, back }) => ({ title: when, text: back }))} /></Part> : null}
       </div>
     </div>
   )

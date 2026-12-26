@@ -12,7 +12,7 @@ const WEEKS = 5
 
 /**
  * 하루하루의 상태가 적힌 달력. 상태는 첫 화면과 같은 `rentDays` 로 정한다.
- * 날마다 그날 해 지는 시각을 적고, 해 질 녘이 비어 있으면 살구색 점을 찍는다.
+ * 날마다 그날 일몰 시각을 적고, 해 질 녘이 비어 있으면 살구색 점을 찍는다.
  * 달로 끊지 않고 이번 주부터 다섯 주씩 보여 준다. 월말에 열어도 고를 날이 넉넉하다.
  */
 export function RentCalendar({ days, value, onChange }: { days: RentDay[]; value: Day | null; onChange(day: Day): void }) {
@@ -66,7 +66,7 @@ export function RentCalendar({ days, value, onChange }: { days: RentDay[]; value
               data-day={day}
               disabled={!open}
               aria-pressed={on}
-              aria-label={[dayLabel(day), state ? DAY_NOTE[state] : '받지 않음', open && `해 지는 시각 ${clock(item!.sunset)}`, open && item!.evening && '해 질 녘 비어 있음'].filter(Boolean).join(', ')}
+              aria-label={[dayLabel(day), state ? DAY_NOTE[state] : '받지 않음', open && `일몰 시각 ${clock(item!.sunset)}`, open && item!.evening && '일몰 대관 가능'].filter(Boolean).join(', ')}
               onClick={() => onChange(day)}
               className={cn('relative flex h-17 flex-col items-center justify-center gap-0.5 border-t border-border text-center transition-colors duration-fast outline-none disabled:cursor-default focus-visible:z-raised', focusRing, on ? 'bg-primary text-primary-foreground' : open && 'hover:bg-primary-surface')}
             >
@@ -77,7 +77,7 @@ export function RentCalendar({ days, value, onChange }: { days: RentDay[]; value
           )
         })}
       </div>
-      <p className="mt-3 flex items-center gap-2 text-label text-muted-foreground"><span aria-hidden="true" className="size-1.5 rounded-full bg-apricot" />작은 숫자는 그날 해 지는 시각, 점은 해 질 녘이 비어 있는 날이에요.</p>
+      <p className="mt-3 flex items-center gap-2 text-label text-muted-foreground"><span aria-hidden="true" className="size-1.5 rounded-full bg-apricot" />날짜 아래는 일몰 시각, 점은 일몰 대관이 가능한 날입니다.</p>
     </div>
   )
 }

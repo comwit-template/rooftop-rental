@@ -21,8 +21,8 @@ export default function SunsetPage() {
   return (
     <div className="pb-24 md:pb-40">
       <div className={cn(container, 'pt-8 md:pt-14')}>
-        <h1 className={pageTitle}>해 지는 시간</h1>
-        <p className="mt-2 max-w-xl text-body text-pretty text-soft-foreground">날짜와 옥상의 위치로 계산한 시각이에요. 구름이 끼거나 언덕에 가리면 조금 일찍 어두워져요.</p>
+        <h1 className={pageTitle}>날짜별 일몰 시각</h1>
+        <p className="mt-2 max-w-xl text-body text-pretty text-soft-foreground">옥상의 위치를 기준으로 계산한 일몰 시각과 그날의 추천 대관 시간입니다.</p>
       </div>
       {today && calendar ? (
         <Year rooftop={info} space={spaces[0]} days={days} calendar={calendar} today={today} day={picked ?? days.find(({ evening }) => evening)?.day ?? today} onChange={setPicked} />
@@ -37,7 +37,7 @@ function Year({ rooftop, space, days, calendar, today, day, onChange }: { roofto
   const item = days.find((one) => one.day === day)
   const free = freeEvening(rooftop, space, calendar, day)
   const last = days.at(-1)!.day
-  const text = day < today ? '지난 날이에요.' : !item ? `예약은 ${dayLabel(last)}까지 받고 있어요.` : item.state === 'closed' ? '쉬는 날이에요.' : free ? `${clock(free[0])}부터 ${clock(free[1])}까지 빌리면 해 지는 시각이 가운데 와요.` : item.state === 'open' ? '해 질 녘은 찼고 다른 시각은 비어 있어요.' : '이날은 마감이에요.'
+  const text = day < today ? '지난 날짜입니다.' : !item ? `예약은 ${dayLabel(last)}까지 받습니다.` : item.state === 'closed' ? '휴무일입니다.' : free ? `추천 대관 시간은 ${clock(free[0])}부터 ${clock(free[1])}까지입니다.` : item.state === 'open' ? '일몰 시간대는 마감됐습니다. 다른 시간대는 예약할 수 있습니다.' : '이날 대관은 마감됐습니다.'
   const year = today.slice(0, 4)
   return (
     <>
@@ -46,9 +46,9 @@ function Year({ rooftop, space, days, calendar, today, day, onChange }: { roofto
           <p className="text-title-md">{dayLabel(day)}</p>
           <p aria-live="polite" className="numeral mt-1 text-[6rem] leading-[0.95] font-[100] md:text-[11rem]">{clock(sunset)}</p>
         </div>
-        <p className="max-w-sm text-body text-pretty text-soft-foreground md:pb-4">{clock(darkAt(day, rooftop.location))}에 어두워져요. {text}</p>
+        <p className="max-w-sm text-body text-pretty text-soft-foreground md:pb-4">{clock(darkAt(day, rooftop.location))}경 어두워집니다. {text}</p>
         {item?.state === 'open' ? (
-          <Button asChild className="h-13 px-8 text-body font-medium md:mb-4"><Link href={`/reserve?day=${day}${free ? `&at=${clock(free[0])}` : ''}`}>{free ? '이 시간 예약' : '빈 시각 보기'}</Link></Button>
+          <Button asChild className="h-13 px-8 text-body font-medium md:mb-4"><Link href={`/reserve?day=${day}${free ? `&at=${clock(free[0])}&len=${free[1] - free[0]}` : ''}`}>{free ? '추천 시간 선택' : '다른 시간 보기'}</Link></Button>
         ) : null}
       </div>
       {/* 해가 화면 끝에 걸리지 않게 오늘보다 한 달 앞에서 시작한다. */}
@@ -58,7 +58,7 @@ function Year({ rooftop, space, days, calendar, today, day, onChange }: { roofto
         <figcaption className="text-body md:col-span-3"><span className="block font-medium">{sky.name}</span><span className="text-soft-foreground">{rooftop.skyNote}</span></figcaption>
       </figure>
       <section className={cn(container, 'pt-20 md:pt-36')}>
-        <h2 className={sectionTitle}>달마다</h2>
+        <h2 className={sectionTitle}>월별 일몰 시각</h2>
         <ol className="mt-7 grid grid-cols-3 gap-x-5 gap-y-9 border-t border-foreground pt-7 md:mt-10 md:grid-cols-6 md:gap-y-14 md:pt-10">
           {Array.from({ length: 12 }, (_, index) => {
             const middle = `${year}-${String(index + 1).padStart(2, '0')}-15`

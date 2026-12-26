@@ -35,7 +35,7 @@ const guides = (max: number) => z.array(z.object({ title: text(30, '제목'), te
 const scenes = z.array(z.object({ name: text(20, '이름'), text: text(120, '글'), image: imageSchema })).max(10, '열 장까지 넣을 수 있어요.')
 
 /** 요금을 세는 방법. hour 는 쓰는 시간만큼 곱하고, use 는 한 번만 더한다. */
-export const PER = { hour: '시간마다', use: '한 번' } as const
+export const PER = { hour: '시간당', use: '1회' } as const
 
 /** 함께 빌려주는 물건 하나. count 는 한 예약에 빌려줄 수 있는 개수다. 술은 넣지 않는다. */
 export const gearSchema = z.object({
